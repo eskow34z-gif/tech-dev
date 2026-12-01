@@ -17,10 +17,11 @@ export default function MentionsLegales() {
             <h2 className="text-lg font-semibold text-foreground mb-3">1. Éditeur du site</h2>
             <p>
               Le site <strong className="text-foreground">techanddev.fr</strong> est édité par
-              TECH&DEV Solutions Numériques, micro-entreprise immatriculée en France.
+              TECH&amp;DEV Solutions Numériques — activité en cours d&apos;immatriculation.
             </p>
             <ul className="mt-3 space-y-1">
-              <li>Responsable de la publication : TECH&DEV</li>
+              <li>Statut : en cours d&apos;immatriculation (SIRET à venir)</li>
+              <li>Responsable de la publication : TECH&amp;DEV</li>
               <li>Email : <a href={`mailto:${SITE.email}`} className="text-accent hover:underline">{SITE.email}</a></li>
               <li>Instagram : <a href={SOCIAL.instagram.url} target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">{SOCIAL.instagram.handle}</a></li>
               <li>TikTok : <a href={SOCIAL.tiktok.url} target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">{SOCIAL.tiktok.handle}</a></li>
