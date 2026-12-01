@@ -58,7 +58,7 @@ export const metadata: Metadata = {
     locale: "fr_FR",
     siteName: "TECH&DEV",
     url: "/",
-    images: [{ url: "/logo-full.svg", width: 512, height: 512, alt: "TECH&DEV" }],
+    images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "TECH&DEV — Solutions Numériques" }],
   },
   twitter: {
     card: "summary_large_image",
@@ -66,7 +66,7 @@ export const metadata: Metadata = {
     description:
       "Informatique, création web et design graphique en Île-de-France.",
     creator: "@techdev_agence",
-    images: ["/logo-full.svg"],
+    images: ["/og-image.png"],
   },
   robots: {
     index: true,
