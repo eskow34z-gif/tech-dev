@@ -2,23 +2,43 @@
 
 import { useState, type FormEvent } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Send, Mail, MapPin, Clock, Check, Loader2 } from "lucide-react";
+import { Send, Mail, MapPin, Clock, Check, Loader2, AlertCircle } from "lucide-react";
 import { InstagramIcon } from "@/components/ui/instagram-icon";
 import { TikTokIcon } from "@/components/ui/tiktok-icon";
 import { Button } from "@/components/ui/button";
 import { FadeIn, SectionDivider, GlowCard } from "@/components/ui/motion";
 import { SITE, SOCIAL } from "@/lib/constants";
 
-type FormState = "idle" | "submitting" | "success";
+type FormState = "idle" | "submitting" | "success" | "error";
+
+const CONTACT_ENDPOINT =
+  "https://script.google.com/macros/s/REMPLACER_PAR_VOTRE_SCRIPT_ID_CONTACT/exec";
 
 export function Contact() {
   const [formState, setFormState] = useState<FormState>("idle");
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setFormState("submitting");
-    setTimeout(() => setFormState("success"), 1500);
-    setTimeout(() => setFormState("idle"), 4000);
+
+    const form = e.currentTarget as HTMLFormElement;
+    const fd = new FormData(form);
+    const data = new URLSearchParams(fd as unknown as Record<string, string>);
+
+    try {
+      await fetch(CONTACT_ENDPOINT, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: data,
+      });
+      setFormState("success");
+      form.reset();
+      setTimeout(() => setFormState("idle"), 4000);
+    } catch {
+      setFormState("error");
+      setTimeout(() => setFormState("idle"), 4000);
+    }
   };
 
   return (
@@ -129,7 +149,7 @@ export function Contact() {
               <Button
                 size="lg"
                 className="w-full sm:w-auto"
-                disabled={formState !== "idle"}
+                disabled={formState !== "idle" && formState !== "error"}
               >
                 <AnimatePresence mode="wait">
                   {formState === "idle" && (
@@ -166,6 +186,18 @@ export function Contact() {
                     >
                       Demande envoyée !
                       <Check size={16} />
+                    </motion.span>
+                  )}
+                  {formState === "error" && (
+                    <motion.span
+                      key="error"
+                      initial={{ opacity: 0, scale: 0.9 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0 }}
+                      className="flex items-center gap-2 text-[var(--error)]"
+                    >
+                      Erreur, réessayez
+                      <Send size={16} />
                     </motion.span>
                   )}
                 </AnimatePresence>
