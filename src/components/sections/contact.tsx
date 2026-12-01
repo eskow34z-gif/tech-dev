@@ -12,7 +12,7 @@ import { SITE, SOCIAL } from "@/lib/constants";
 type FormState = "idle" | "submitting" | "success" | "error";
 
 const CONTACT_ENDPOINT =
-  "https://script.google.com/macros/s/REMPLACER_PAR_VOTRE_SCRIPT_ID_CONTACT/exec";
+  "https://script.google.com/macros/s/AKfycbzkoK_IYxQeYusOl9sA2kRfBnGiutfHxKIzM-xoPtZeoIv-1YmJaBs2cAbtRwuNtgZJ/exec";
 
 export function Contact() {
   const [formState, setFormState] = useState<FormState>("idle");
@@ -24,6 +24,7 @@ export function Contact() {
     const form = e.currentTarget as HTMLFormElement;
     const fd = new FormData(form);
     const data = new URLSearchParams(fd as unknown as Record<string, string>);
+    data.append("form_type", "contact");
 
     try {
       await fetch(CONTACT_ENDPOINT, {

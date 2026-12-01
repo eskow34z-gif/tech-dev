@@ -1,16 +1,41 @@
-var SHEET_NAME = "Contacts";
-var HEADERS = ["Date", "Nom", "Email", "Prestation", "Message", "Statut"];
+/**
+ * Script unifié TECH&DEV — gère candidatures ET contacts
+ * dans le MÊME Google Sheet, chaque type dans son propre onglet.
+ *
+ * À coller dans le script Apps Script DÉJÀ DÉPLOYÉ
+ * (celui des candidatures). Pas besoin de redéployer :
+ * Google utilise automatiquement la dernière version du code.
+ *
+ * Lancer setup() une fois après avoir collé le code.
+ */
+
+var EMAIL = "techanddev.sn@gmail.com";
 
 function setup() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var sheet = ss.getSheetByName(SHEET_NAME);
-  if (!sheet) {
-    sheet = ss.insertSheet(SHEET_NAME);
+
+  // Onglet Candidatures (déjà existant normalement)
+  var cand = ss.getSheetByName("Candidatures");
+  if (!cand) {
+    cand = ss.insertSheet("Candidatures");
+    cand.getRange(1, 1, 1, 14).setValues([[
+      "Date", "Nom", "Activité", "Secteur", "Ville",
+      "Email", "Téléphone", "Réseau", "Site existant", "URL site",
+      "Description", "Objectifs", "Précisions", "Statut"
+    ]]).setFontWeight("bold");
+    cand.setFrozenRows(1);
   }
-  sheet.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]).setFontWeight("bold");
-  sheet.setFrozenRows(1);
-  sheet.setColumnWidth(1, 160);
-  sheet.setColumnWidth(5, 400);
+
+  // Onglet Contacts
+  var cont = ss.getSheetByName("Contacts");
+  if (!cont) {
+    cont = ss.insertSheet("Contacts");
+    cont.getRange(1, 1, 1, 6).setValues([[
+      "Date", "Nom", "Email", "Prestation", "Message", "Statut"
+    ]]).setFontWeight("bold");
+    cont.setFrozenRows(1);
+    cont.setColumnWidth(5, 400);
+  }
 }
 
 function doPost(e) {
@@ -19,33 +44,14 @@ function doPost(e) {
 
   try {
     var ss = SpreadsheetApp.getActiveSpreadsheet();
-    var sheet = ss.getSheetByName(SHEET_NAME);
-    if (!sheet) {
-      setup();
-      sheet = ss.getSheetByName(SHEET_NAME);
+    var p = e.parameter;
+    var formType = p.form_type || "candidature";
+
+    if (formType === "contact") {
+      handleContact(ss, p);
+    } else {
+      handleCandidature(ss, p);
     }
-
-    var params = e.parameter;
-    var row = [
-      new Date().toLocaleString("fr-FR", { timeZone: "Europe/Paris" }),
-      params.name || "",
-      params.email || "",
-      params.service || "",
-      params.message || "",
-      "Nouveau"
-    ];
-
-    sheet.appendRow(row);
-
-    GmailApp.sendEmail(
-      "techanddev.sn@gmail.com",
-      "Nouveau contact – " + (params.name || "Anonyme"),
-      "Nom : " + (params.name || "-") +
-      "\nEmail : " + (params.email || "-") +
-      "\nPrestation : " + (params.service || "-") +
-      "\nMessage :\n" + (params.message || "-"),
-      { name: "TECH&DEV Contact" }
-    );
 
     return ContentService.createTextOutput(
       JSON.stringify({ result: "success" })
@@ -53,4 +59,50 @@ function doPost(e) {
   } finally {
     lock.releaseLock();
   }
+}
+
+function handleCandidature(ss, p) {
+  var sheet = ss.getSheetByName("Candidatures");
+  if (!sheet) { setup(); sheet = ss.getSheetByName("Candidatures"); }
+
+  var now = new Date().toLocaleString("fr-FR", { timeZone: "Europe/Paris" });
+  sheet.appendRow([
+    now, p.nom || "", p.activite || "", p.secteur || "", p.ville || "",
+    p.email || "", p.tel || "", p.reseau || "", p.site_existant || "",
+    p.site_url || "", p.description || "", p.objectifs || "",
+    p.precisions || "", "Nouveau"
+  ]);
+
+  GmailApp.sendEmail(EMAIL,
+    "Nouvelle candidature – " + (p.nom || "Anonyme"),
+    "Nom : " + (p.nom || "-") +
+    "\nActivité : " + (p.activite || "-") +
+    "\nSecteur : " + (p.secteur || "-") +
+    "\nVille : " + (p.ville || "-") +
+    "\nEmail : " + (p.email || "-") +
+    "\nTel : " + (p.tel || "-") +
+    "\nSite existant : " + (p.site_existant || "-") +
+    "\nDescription :\n" + (p.description || "-"),
+    { name: "TECH&DEV Candidatures" }
+  );
+}
+
+function handleContact(ss, p) {
+  var sheet = ss.getSheetByName("Contacts");
+  if (!sheet) { setup(); sheet = ss.getSheetByName("Contacts"); }
+
+  var now = new Date().toLocaleString("fr-FR", { timeZone: "Europe/Paris" });
+  sheet.appendRow([
+    now, p.name || "", p.email || "", p.service || "",
+    p.message || "", "Nouveau"
+  ]);
+
+  GmailApp.sendEmail(EMAIL,
+    "Nouveau contact – " + (p.name || "Anonyme"),
+    "Nom : " + (p.name || "-") +
+    "\nEmail : " + (p.email || "-") +
+    "\nPrestation : " + (p.service || "-") +
+    "\nMessage :\n" + (p.message || "-"),
+    { name: "TECH&DEV Contact" }
+  );
 }

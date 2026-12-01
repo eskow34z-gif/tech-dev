@@ -539,6 +539,7 @@ const ENDPOINT = "https://script.google.com/macros/s/AKfycbzkoK_IYxQeYusOl9sA2kR
     }
 
     const data = new URLSearchParams();
+    data.append("form_type", "candidature");
     ["nom","activite","secteur","ville","email","tel","reseau","site_url","description","precisions","website"].forEach(function (k) {
       data.append(k, (form[k] && form[k].value || "").trim());
     });
